@@ -5,12 +5,16 @@
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
+import { use, useEffect, useState } from 'react';
 import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+  StatusBar,
+  StyleSheet,
+  useColorScheme,
+  View,
+  Pressable,
+  Text
+} from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
@@ -24,14 +28,42 @@ function App() {
 }
 
 function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+  
+  const [isContentVisible, setIsContentVisible] = useState(false);
+  const [count, setCount] = useState(0);
+  
+  const onButtonPress = () => {
+    setIsContentVisible(prev => !prev);
+    setCount(prev => prev + 1);
+  };
+
+
+
+  if (count > 12) {
+    return (
+      <View style={styles.container}>
+       <View style={styles.content} >
+          <Text style={styles.contentText}> ОХ ТИ БЛЯТЬ УЄБАН ЦЕ ПІЗДА </Text>
+       </View>
+      </View>
+      )}
 
   return (
     <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
+      {isContentVisible ? (
+        <Pressable style={styles.content} onPress={onButtonPress}>
+          <Text style={styles.contentText}>PRESS ME AGAIN!</Text>
+        </Pressable>
+      ) : (
+      <View style={styles.main}>
+        <Pressable 
+          style={{'borderWidth': 1, 'borderColor': 'green', 'padding': 10}}
+          onPress={onButtonPress}
+        >
+          <Text style={styles.buttonText}>{count === 0 ? "Press me" : "Press me again"}</Text>
+        </Pressable>
+      </View>
+      )}
     </View>
   );
 }
@@ -39,6 +71,26 @@ function AppContent() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  main: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  buttonText: {
+    fontSize: 52,
+    fontWeight: 'bold',
+    color: 'red',
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  contentText: {
+    fontSize: 52,
+    fontWeight: 'bold',
+    color: 'blue',
   },
 });
 
