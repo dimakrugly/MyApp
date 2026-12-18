@@ -8,6 +8,11 @@ import { AuthModule } from './auth/auth.module.js';
 import { HealthModule } from './health/health.module.js';
 import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import './auth/auth.types.js';
+import {
+  ACCESS_TOKEN_TTL,
+  REFRESH_TOKEN_ABSOLUTE_TTL,
+  REFRESH_TOKEN_TTL,
+} from './auth/token-lifetimes.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -35,11 +40,15 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       useFactory: (config: ConfigService) => ({
         accessToken: {
           key: config.getOrThrow<string>('JWT_SECRET'),
-          ttl: '15m',
+          ttl: ACCESS_TOKEN_TTL,
           issuer: 'myapp-api',
           audience: 'myapp-mobile',
         },
-        refreshToken: false,
+        // Stored by PrismaRefreshTokenStore (AuthModule).
+        refreshToken: {
+          ttl: REFRESH_TOKEN_TTL,
+          absoluteTtl: REFRESH_TOKEN_ABSOLUTE_TTL,
+        },
       }),
     }),
     RateLimitModule,

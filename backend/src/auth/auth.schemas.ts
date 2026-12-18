@@ -16,3 +16,9 @@ export const loginSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+
+export const refreshTokenSchema = z.object({
+  refreshToken: z.string().min(1).max(512),
+});
+
+export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;

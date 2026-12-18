@@ -22,3 +22,33 @@ model User {
 
   @@map("users")
 }
+
+// Refresh tokens for mobile clients, rotated on every use. Rows are written
+// only by PrismaRefreshTokenStore through @nestjs/authentication's TokenService.
+// user_id has no foreign key: the store contract is independent of the users
+// table, and a deleted user's tokens fail at /auth/me and expire on their own.
+model RefreshToken {
+  /// SHA-256 of the opaque token; the token itself is never stored.
+  id              String    @id
+  familyId        String    @map("family_id")
+  userId          String    @map("user_id")
+  createdAt       DateTime  @map("created_at") @db.Timestamptz(3)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(3)
+  familyExpiresAt DateTime  @map("family_expires_at") @db.Timestamptz(3)
+  usedAt          DateTime? @map("used_at") @db.Timestamptz(3)
+  claims          Json?
+
+  @@index([familyId])
+  @@index([userId])
+  @@index([familyExpiresAt])
+  @@map("refresh_tokens")
+}
+
+/// A revoked sign-in (token family). Kept apart from refresh_tokens so a
+/// revocation also covers tokens of the family saved after it.
+model RefreshTokenFamilyRevocation {
+  familyId  String   @id @map("family_id")
+  revokedAt DateTime @default(now()) @map("revoked_at") @db.Timestamptz(3)
+
+  @@map("refresh_token_family_revocations")
+}
